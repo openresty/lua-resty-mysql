@@ -67,7 +67,11 @@ sudo docker run \
     --volume="$path/t/data/test.crt":/etc/mysql/ssl/test.crt \
     --volume="$path/t/data/test.key":/etc/mysql/ssl/test.key \
     --volume="$path/t/data/test.pub":/etc/mysql/ssl/test.pub \
-    ${DB_VERSION}
+    "$DB_VERSION" \
+    --socket=/var/run/mysqld/mysqld.sock \
+    --ssl-ca=/etc/mysql/ssl/test.crt \
+    --ssl-cert=/etc/mysql/ssl/test.crt \
+    --ssl-key=/etc/mysql/ssl/test.key
 
 # MariaDB 10.5+ ships the client as `mariadb`; the `mysql` symlink was
 # dropped from official images by 11.x. Pick whichever binary the image

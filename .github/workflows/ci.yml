@@ -33,6 +33,7 @@ jobs:
     env:
       DB_VERSION: ${{ matrix.database }}
       TEST_NGINX_MYSQL_PATH: /var/run/mysqld/mysqld.sock
+      TEST_NGINX_RESOLVER: 127.0.0.1
       TEST_NGINX_SLEEP: '0.006'
 
     steps:
@@ -44,7 +45,8 @@ jobs:
       - name: Install the OpenResty debug build and Perl dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends ca-certificates cpanminus git gnupg wget
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates cpanminus dnsmasq-base git gnupg wget
           wget -qO- https://openresty.org/package/pubkey.gpg \
             | sudo gpg --dearmor -o /usr/share/keyrings/openresty.gpg
           echo "deb [signed-by=/usr/share/keyrings/openresty.gpg] https://openresty.org/package/ubuntu jammy main" \
@@ -64,6 +66,12 @@ jobs:
         run: |
           sudo systemctl stop mysql
           bash .travis/initializedb.sh
+
+      - name: Start the DNS fixture
+        run: |
+          sudo dnsmasq --bind-interfaces --listen-address=127.0.0.1 \
+            --no-resolv --no-hosts --local=/host-not-found.org/ \
+            --host-record=localhost,127.0.0.1
 
       - name: Run HTTP and stream tests
         run: |
